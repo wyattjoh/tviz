@@ -15,7 +15,7 @@ These apply in every session, including ones that touch none of the paths the `.
 - **Transcript data never leaves the browser.** No upload, no server-side parsing, no persistence (no IndexedDB/localStorage of session content). The Worker is assets-only.
 - **No real transcript content in the repo, fixtures, tests, or demo data.** Committed data comes only from `scripts/anonymize.ts` or a hand-written synthetic generator, and gets reviewed before it lands — see [`.claude/rules/synthetic-data.md`](.claude/rules/synthetic-data.md).
 - **Never read real transcript files directly** (0.5–13 MB, full of PII). Survey them with a Bun script under `.scratch/analysis/` that prints key paths, types and counts — never string content.
-- **Never print deploy state or the CI token into a transcript.** The **repository root's** `.alchemy/state/tviz-ci/*/DeployToken.json` — not `infra/.alchemy/`, which holds no state — has a live Cloudflare API token in plaintext: never `cat` it, never `alchemy state get`/`export` the `tviz-ci` stack, and never run `alchemy cloudflare create-token`. See [`.claude/rules/deploy.md`](.claude/rules/deploy.md).
+- **Never print deploy state or the CI token into a transcript.** The **repository root's** `.alchemy/state/tviz-ci/*/DeployToken.json` — not `infra/.alchemy/`, which holds no state — has a live Cloudflare API token in plaintext: never `cat` it, never `alchemy state read` the `tviz-ci` stack, and never run `alchemy provider cloudflare token`. See [`.claude/rules/deploy.md`](.claude/rules/deploy.md).
 
 ## Stack
 
@@ -25,7 +25,7 @@ These apply in every session, including ones that touch none of the paths the `.
 - Tests: **Vitest**, beside source, with synthetic fixtures.
 - Deployment: **Alchemy** → an assets-only Cloudflare Worker; CI deploys `prod` on pushes to `main`. The stacks live in `infra/`, a **separately installed package** with its own lockfile and `node_modules` so its Effect version stays independent of the parser's (ADR-0007) — see [`.claude/rules/deploy.md`](.claude/rules/deploy.md).
 - Lint/format: oxlint + oxfmt via lefthook pre-commit. Run `bun run lint` and `bun run format` after edits.
-- `effect` and `alchemy` are on coupled prerelease pins — read [`.claude/rules/dependencies.md`](.claude/rules/dependencies.md) before bumping either.
+- `effect` and `alchemy` are on coupled pins — read [`.claude/rules/dependencies.md`](.claude/rules/dependencies.md) before bumping either.
 
 ## Commands
 

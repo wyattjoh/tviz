@@ -10,6 +10,8 @@ Alchemy 2 and the app disagree about Effect. Alchemy from `2.0.0-beta.73` on dec
 
 The split pays for itself immediately: the app's install drops from 433 packages to 138 (Alchemy's cloud SDKs, Drizzle, Prisma, and the SQL drivers are deploy-time tooling that the browser build never touches), and `infra/` moves to `alchemy@2.0.0-beta.75` with `effect@4.0.0-rc.112` without a single change to `src/`.
 
+Update, December 2026: `infra/` is now on `alchemy@2.0.0-beta.88` with `effect@4.2.0`. The shared state store (ADR-0005) had moved past the version beta.75 supports, which broke the deploy. The app stayed on beta.107, so the split still holds. Two things changed names: the Cloudflare and GitHub providers are separate packages, `@alchemy.run/cloudflare` and `@alchemy.run/github`, and the store is bootstrapped with `bun alchemy state bootstrap --backend cloudflare`.
+
 ## Consequences
 
 - Paths in `infra/alchemy.run.ts` are anchored to `import.meta.dirname`, not `process.cwd()`. `Cloudflare.Website.Vite`'s `rootDir` is the repository root one level up, so Alchemy runs the app's own `vite.config.ts` with `vite` resolved from the app's `package.json`; `memo`'s globs and `memo.lockfile` resolve against that root too. `memo.include` deliberately omits `infra/**`: a stack edit does not change the bundle and must not force a rebuild.

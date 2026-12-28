@@ -1,6 +1,6 @@
 import * as path from "node:path";
 import * as Alchemy from "alchemy";
-import * as Cloudflare from "alchemy/Cloudflare";
+import * as Cloudflare from "@alchemy.run/cloudflare";
 import { Stack } from "alchemy/Stack";
 import * as Effect from "effect/Effect";
 
@@ -13,20 +13,20 @@ import * as Effect from "effect/Effect";
  * reach the Worker — the browser does all parsing.
  *
  * This file lives in `infra/`, a package installed separately from the app, so
- * Alchemy's `effect` requirement (`>= 4.0.0-rc.112`) cannot drag the app's
+ * Alchemy's `effect` requirement (`~4.2.0`) cannot drag the app's
  * pinned `effect@4.0.0-beta.107` forward — see ADR-0007. The consequence is
  * that every path here is anchored to `import.meta.dirname` rather than
  * `process.cwd()`: `rootDir` is the repository root one level up, and `memo`'s
  * globs resolve against that same root.
  *
  * Stage `prod` pins the Worker name to `tviz` for a stable public URL
- * (https://tviz.wyattjoh.workers.dev); every other stage (default `dev_$USER`)
+ * (https://tviz.wyattjoh.workers.dev); every other stage (default `live_$USER`)
  * gets Alchemy's derived name.
  *
  * State lives in the Cloudflare-hosted state store so the laptop and GitHub
  * Actions deploy against the same state instead of each other's shadow — see
- * ADR-0005. Bootstrap it once per account with `bun alchemy cloudflare
- * bootstrap`. Deploy from `infra/` with `bun alchemy deploy --stage prod
+ * ADR-0005. Bootstrap it once per account with `bun alchemy state
+ * bootstrap --backend cloudflare`. Deploy from `infra/` with `bun alchemy deploy --stage prod
  * --yes`.
  */
 
