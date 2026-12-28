@@ -1,8 +1,8 @@
 import { statSync } from "node:fs";
 import * as path from "node:path";
 import * as Alchemy from "alchemy";
-import * as Cloudflare from "alchemy/Cloudflare";
-import * as GitHub from "alchemy/GitHub";
+import * as Cloudflare from "@alchemy.run/cloudflare";
+import * as GitHub from "@alchemy.run/github";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
@@ -96,7 +96,7 @@ export default Alchemy.Stack(
             // account-wide Secrets Store. Reading it back mounts the secret on
             // an ephemeral edge-preview Worker, which needs Write, not Read.
             "Secrets Store Write",
-            // Lets `bun alchemy tail` work against a CI-deployed Worker.
+            // Lets `bun alchemy logs --tail` work against a CI-deployed Worker.
             "Workers Tail Read",
           ],
           resources: {

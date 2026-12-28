@@ -10,13 +10,15 @@ alwaysApply: false
 
 ## The app stack
 
-`infra/alchemy.run.ts` uses **Alchemy** (`alchemy@2.0.0-beta.75`, see
+`infra/alchemy.run.ts` uses **Alchemy** (`alchemy@2.0.0-beta.88`, see
 [`dependencies.md`](./dependencies.md)) → `Cloudflare.Website.Vite("Website")`: an
 assets-only Worker on `*.workers.dev`. There is no server; the Worker serves static
 assets and nothing else (ADR-0002).
 
 - State lives in `Cloudflare.state()` so the laptop and CI share one state store
-  (ADR-0005), bootstrapped once with `bun alchemy cloudflare bootstrap`.
+  (ADR-0005), bootstrapped once with
+  `bun alchemy state bootstrap --backend cloudflare`. The store is shared with other
+  projects, so its version can move ahead of this pin; see `dependencies.md`.
 - Stage `prod` pins the Worker name to `tviz` (https://tviz.wyattjoh.workers.dev); other
   stages use derived names.
 - Changing the stack name (`tviz`), the stage (`prod`) or the logical ID (`Website`)
@@ -36,7 +38,7 @@ assets and nothing else (ADR-0002).
 
 ## `infra/` is a separate package, not a workspace (ADR-0007)
 
-Alchemy needs `effect >=4.0.0-rc.112`; the parser is pinned to `effect@4.0.0-beta.107`
+Alchemy needs `effect ~4.2.0`; the parser is pinned to `effect@4.0.0-beta.107`
 (the tag the `effect-ts-beta` skill's source clone matches). `infra/` has its own
 `package.json`, `bun.lock`, `node_modules` and `tsconfig.json`, so each `effect` import
 resolves to the version its importer asked for. A Bun workspace would _not_ do this:
@@ -63,9 +65,9 @@ bun run bootstrap:ci    # one-time/rotate: CI token → GitHub secrets
 Inside `infra/` the CLI is available directly:
 
 ```sh
-bun alchemy plan                    # this stage (default dev_$USER)
+bun alchemy plan                    # this stage (default live_$USER)
 bun alchemy deploy --yes            # this stage, after explicit confirmation
-bun alchemy cloudflare bootstrap    # one-time: the shared state store
+bun alchemy state bootstrap --backend cloudflare    # one-time: the shared state store
 ```
 
 `alchemy deploy` is a remote write: get explicit confirmation first, then run with `--yes`
@@ -96,9 +98,9 @@ Alchemy's state encoder unwraps `Redacted` and writes the **plaintext** value to
 (`State/StateEncoding.ts`), so the **repository root's**
 `.alchemy/state/tviz-ci/*/DeployToken.json` holds a live Cloudflare API token — that path,
 not `infra/.alchemy/`, which holds no state at all. It is gitignored, but `cat`,
-`alchemy state get`, and `alchemy state export` on the `tviz-ci` stack would paste it into
-the session log — and this project's transcripts are shared.
+and `alchemy state read --reveal` on the `tviz-ci` stack would paste it into the session
+log — and this project's transcripts are shared.
 
-Never run **`alchemy cloudflare create-token`**: it `Console.log`s the raw token to stdout
+Never run **`alchemy provider cloudflare token`**: it prints the raw token to stdout
 by design. Mint tokens only through `infra/stacks/github.ts`, which keeps the value
 `Redacted` end-to-end.
